@@ -12,6 +12,6 @@ export class QueryBus {
     if (!handler) {
       throw new Error(`No handler registered for query: ${query.type}`);
     }
-    return await handler.handle(query) as R;
+    return (await handler.handle(query)) as R;
   }
 }
