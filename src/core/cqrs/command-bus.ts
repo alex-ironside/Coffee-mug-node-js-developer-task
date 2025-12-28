@@ -1,4 +1,4 @@
-import { Command, CommandHandler } from './interfaces.js';
+import { Command, CommandHandler } from './interfaces.ts';
 
 export class CommandBus {
   private handlers: Map<string, CommandHandler<Command>> = new Map();

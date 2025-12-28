@@ -1,4 +1,4 @@
-import { Query, QueryHandler } from './interfaces.js';
+import { Query, QueryHandler } from './interfaces.ts';
 
 export class QueryBus {
   private handlers: Map<string, QueryHandler<Query, unknown>> = new Map();

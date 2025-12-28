@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { CommandBus } from './command-bus.js';
-import { QueryBus } from './query-bus.js';
-import { Command, CommandHandler, Query, QueryHandler } from './interfaces.js';
+import { CommandBus } from './command-bus.ts';
+import { QueryBus } from './query-bus.ts';
+import { Command, CommandHandler, Query, QueryHandler } from './interfaces.ts';
 
 describe('CQRS Infrastructure', () => {
   it('should execute a command', async () => {
