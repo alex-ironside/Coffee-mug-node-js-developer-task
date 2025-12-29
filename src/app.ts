@@ -9,23 +9,29 @@ import { RestockProductCommandHandler } from './modules/products/commands/restoc
 import { SellProductCommandHandler } from './modules/products/commands/sell-product.handler.ts';
 import { db } from './infrastructure/database/sqlite.ts';
 import { initDb } from './infrastructure/database/init-db.ts';
+import { orderRouter } from './modules/orders/order.routes.ts';
+import { PlaceOrderCommandHandler } from './modules/orders/commands/place-order.handler.ts';
+import { PricingService } from './modules/orders/pricing.service.ts';
 
 config();
 
-initDb();
-
 const app = express();
-app.use(express.json());
-
 const commandBus = new CommandBus();
 const queryBus = new QueryBus();
+const pricingService = new PricingService();
+
+initDb();
+
+app.use(express.json());
 
 commandBus.register('CreateProduct', new CreateProductCommandHandler(db));
 commandBus.register('RestockProduct', new RestockProductCommandHandler(db));
 commandBus.register('SellProduct', new SellProductCommandHandler(db));
+commandBus.register('PlaceOrder', new PlaceOrderCommandHandler(db, pricingService));
 queryBus.register('GetProducts', new GetProductsQueryHandler(db));
 
 app.use('/products', productRouter);
+app.use('/orders', orderRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
