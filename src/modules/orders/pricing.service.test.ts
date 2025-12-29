@@ -53,4 +53,18 @@ describe('PricingService', () => {
     // 100 * 5 * 0.75 = 375
     expect(service.calculatePrice(unitPrice, 5, 'general', blackFriday)).toBeCloseTo(375, 2);
   });
+
+  it('should pick the best price between location adjustment and discounts', () => {
+    // Europe is +15%, but Volume (5 units) is 10% discount (0.9x)
+    // 100 * 5 * 0.9 = 450 (better than 100 * 5 * 1.15 = 575)
+    expect(service.calculatePrice(unitPrice, 5, 'general', new Date(), 'Europe')).toBeCloseTo(450, 2);
+
+    // Asia is -5% (0.95x), but Seasonal (Black Friday) is 25% discount (0.75x)
+    // 100 * 1 * 0.75 = 75 (better than 100 * 1 * 0.95 = 95)
+    const blackFriday = new Date(2025, 10, 28);
+    expect(service.calculatePrice(unitPrice, 1, 'general', blackFriday, 'Asia')).toBeCloseTo(75, 2);
+
+    // Europe is +15%, no discounts -> should pick base price (100) because it's better than 115
+    expect(service.calculatePrice(unitPrice, 1, 'general', new Date(), 'Europe')).toBeCloseTo(100, 2);
+  });
 });

@@ -17,11 +17,14 @@ export class PricingService {
     date: Date = new Date(),
     location: string = 'US'
   ): number {
-    const adjustedUnitPrice = unitPrice * this.getLocationAdjustment(location);
-    const volumeDiscount = this.getVolumeDiscount(quantity);
-    const seasonalDiscount = this.getSeasonalDiscount(date, category);
-    const discount = Math.max(volumeDiscount, seasonalDiscount);
-    const totalPrice = adjustedUnitPrice * quantity * (1 - discount);
+    const volumePrice = unitPrice * (1 - this.getVolumeDiscount(quantity));
+    const seasonalPrice = unitPrice * (1 - this.getSeasonalDiscount(date, category));
+    const locationPrice = unitPrice * this.getLocationAdjustment(location);
+    const basePrice = unitPrice;
+
+    const bestUnitPrice = Math.min(volumePrice, seasonalPrice, locationPrice, basePrice);
+    const totalPrice = bestUnitPrice * quantity;
+    
     return Math.round(totalPrice * 100) / 100;
   }
 
