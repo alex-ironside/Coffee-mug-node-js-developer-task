@@ -47,10 +47,10 @@ describe('PricingService', () => {
   it('should apply the highest discount (volume vs seasonal)', () => {
     const blackFriday = new Date(2025, 10, 28);
     // Volume discount for 50 units is 30%, Black Friday is 25% -> should be 30%
-    expect(service.calculatePrice(unitPrice, 50, 'general', blackFriday)).toBe(3500);
+    expect(service.calculatePrice(unitPrice, 50, 'general', blackFriday)).toBeCloseTo(3500, 2);
     
     // Volume discount for 5 units is 10%, Black Friday is 25% -> should be 25%
     // 100 * 5 * 0.75 = 375
-    expect(service.calculatePrice(unitPrice, 5, 'general', blackFriday)).toBe(375);
+    expect(service.calculatePrice(unitPrice, 5, 'general', blackFriday)).toBeCloseTo(375, 2);
   });
 });

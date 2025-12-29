@@ -27,5 +27,10 @@ export function initDb() {
       FOREIGN KEY (order_id) REFERENCES orders(id),
       FOREIGN KEY (product_id) REFERENCES products(id)
     );
+
+    CREATE TABLE IF NOT EXISTS customers (
+      id TEXT PRIMARY KEY,
+      location TEXT NOT NULL
+    );
   `);
 }

@@ -14,12 +14,27 @@ export class PricingService {
     unitPrice: number,
     quantity: number,
     category: string = 'general',
-    date: Date = new Date()
+    date: Date = new Date(),
+    location: string = 'US'
   ): number {
+    const adjustedUnitPrice = unitPrice * this.getLocationAdjustment(location);
     const volumeDiscount = this.getVolumeDiscount(quantity);
     const seasonalDiscount = this.getSeasonalDiscount(date, category);
     const discount = Math.max(volumeDiscount, seasonalDiscount);
-    return unitPrice * quantity * (1 - discount);
+    const totalPrice = adjustedUnitPrice * quantity * (1 - discount);
+    return Math.round(totalPrice * 100) / 100;
+  }
+
+  private getLocationAdjustment(location: string): number {
+    switch (location) {
+      case 'Europe':
+        return 1.15;
+      case 'Asia':
+        return 0.95;
+      case 'US':
+      default:
+        return 1.0;
+    }
   }
 
   private getVolumeDiscount(quantity: number): number {

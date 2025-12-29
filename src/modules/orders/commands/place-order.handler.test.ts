@@ -18,7 +18,7 @@ describe('PlaceOrderCommandHandler', () => {
       transaction: vi.fn((fn) => fn),
     } as unknown as Database;
     pricingService = {
-      calculatePrice: vi.fn((unitPrice, quantity) => unitPrice * quantity),
+      calculatePrice: vi.fn((unitPrice, quantity, category, date, location) => unitPrice * quantity),
     } as unknown as PricingService;
     handler = new PlaceOrderCommandHandler(db, pricingService);
   });
@@ -33,13 +33,16 @@ describe('PlaceOrderCommandHandler', () => {
     });
 
     const product = { id: productId, price: 100, stock: 10 };
+    const customer = { id: '550e8400-e29b-41d4-a716-446655440000', location: 'US' };
     const getProductStmt = { get: vi.fn().mockReturnValue(product) };
+    const getCustomerStmt = { get: vi.fn().mockReturnValue(customer) };
     const updateStockStmt = { run: vi.fn() };
     const insertOrderStmt = { run: vi.fn() };
     const insertOrderItemStmt = { run: vi.fn() };
 
     vi.mocked(db.prepare).mockImplementation((sql: string) => {
       if (sql.includes('SELECT * FROM products')) return getProductStmt as any;
+      if (sql.includes('SELECT * FROM customers')) return getCustomerStmt as any;
       if (sql.includes('UPDATE products SET stock')) return updateStockStmt as any;
       if (sql.includes('INSERT INTO orders')) return insertOrderStmt as any;
       if (sql.includes('INSERT INTO order_items')) return insertOrderItemStmt as any;
@@ -62,7 +65,12 @@ describe('PlaceOrderCommandHandler', () => {
       ],
     });
 
-    vi.mocked(db.prepare).mockReturnValue({ get: vi.fn().mockReturnValue(undefined) } as any);
+    const customer = { id: '550e8400-e29b-41d4-a716-446655440000', location: 'US' };
+    vi.mocked(db.prepare).mockImplementation((sql: string) => {
+      if (sql.includes('SELECT * FROM customers')) return { get: vi.fn().mockReturnValue(customer) } as any;
+      if (sql.includes('SELECT * FROM products')) return { get: vi.fn().mockReturnValue(undefined) } as any;
+      return { get: vi.fn(), run: vi.fn() } as any;
+    });
 
     await expect(handler.handle(command)).rejects.toThrow(`Product ${productId} not found`);
   });
@@ -77,7 +85,12 @@ describe('PlaceOrderCommandHandler', () => {
     });
 
     const product = { id: productId, price: 100, stock: 10 };
-    vi.mocked(db.prepare).mockReturnValue({ get: vi.fn().mockReturnValue(product) } as any);
+    const customer = { id: '550e8400-e29b-41d4-a716-446655440000', location: 'US' };
+    vi.mocked(db.prepare).mockImplementation((sql: string) => {
+      if (sql.includes('SELECT * FROM customers')) return { get: vi.fn().mockReturnValue(customer) } as any;
+      if (sql.includes('SELECT * FROM products')) return { get: vi.fn().mockReturnValue(product) } as any;
+      return { get: vi.fn(), run: vi.fn() } as any;
+    });
 
     await expect(handler.handle(command)).rejects.toThrow(`Insufficient stock for product ${productId}`);
   });

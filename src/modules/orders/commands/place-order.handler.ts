@@ -15,6 +15,14 @@ export class PlaceOrderCommandHandler implements CommandHandler<PlaceOrderComman
     const data = placeOrderSchema.parse(command.payload);
 
     this.db.transaction(() => {
+      const customer = this.db
+        .prepare('SELECT * FROM customers WHERE id = ?')
+        .get(data.customerId) as any;
+
+      if (!customer) {
+        throw new Error(`Customer ${data.customerId} not found`);
+      }
+
       let totalOrderPrice = 0;
       const orderId = randomUUID();
       const orderItems: { id: string; productId: string; quantity: number; price: number }[] = [];
@@ -36,7 +44,8 @@ export class PlaceOrderCommandHandler implements CommandHandler<PlaceOrderComman
           product.price,
           item.quantity,
           product.category,
-          new Date()
+          new Date(),
+          customer.location
         );
         totalOrderPrice += itemPrice;
 

@@ -9,15 +9,19 @@ describe('Order Integration Tests', () => {
     db.prepare('DELETE FROM order_items').run();
     db.prepare('DELETE FROM orders').run();
     db.prepare('DELETE FROM products').run();
+    db.prepare('DELETE FROM customers').run();
   });
 
   it('should place an order via API', async () => {
     const productId = randomUUID();
-    db.prepare('INSERT INTO products (id, name, description, price, stock) VALUES (?, ?, ?, ?, ?)')
-      .run(productId, 'Test Product', 'Description', 100, 10);
+    const customerId = randomUUID();
+    db.prepare('INSERT INTO products (id, name, description, price, stock, category) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(productId, 'Test Product', 'Description', 100, 10, 'general');
+    db.prepare('INSERT INTO customers (id, location) VALUES (?, ?)')
+      .run(customerId, 'US');
 
     const orderData = {
-      customerId: randomUUID(),
+      customerId,
       items: [
         { productId, quantity: 2 },
       ],
@@ -45,11 +49,14 @@ describe('Order Integration Tests', () => {
 
   it('should apply 10% discount for 5 units via API', async () => {
     const productId = randomUUID();
-    db.prepare('INSERT INTO products (id, name, description, price, stock) VALUES (?, ?, ?, ?, ?)')
-      .run(productId, 'Discount Product', 'Description', 100, 10);
+    const customerId = randomUUID();
+    db.prepare('INSERT INTO products (id, name, description, price, stock, category) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(productId, 'Discount Product', 'Description', 100, 10, 'general');
+    db.prepare('INSERT INTO customers (id, location) VALUES (?, ?)')
+      .run(customerId, 'US');
 
     const orderData = {
-      customerId: randomUUID(),
+      customerId,
       items: [
         { productId, quantity: 5 },
       ],
@@ -60,17 +67,62 @@ describe('Order Integration Tests', () => {
       .send(orderData);
 
     expect(response.status).toBe(201);
-    const order = db.prepare('SELECT * FROM orders').get() as any;
+    const order = db.prepare('SELECT * FROM orders WHERE customer_id = ?').get(customerId) as any;
     expect(order.total_price).toBe(450); // 100 * 5 * 0.9
+  });
+
+  it('should apply 15% VAT for Europe location', async () => {
+    const productId = randomUUID();
+    const customerId = randomUUID();
+    db.prepare('INSERT INTO products (id, name, description, price, stock, category) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(productId, 'Euro Product', 'Description', 100, 10, 'general');
+    db.prepare('INSERT INTO customers (id, location) VALUES (?, ?)')
+      .run(customerId, 'Europe');
+
+    const orderData = {
+      customerId,
+      items: [
+        { productId, quantity: 1 },
+      ],
+    };
+
+    const response = await request(app).post('/orders').send(orderData);
+    expect(response.status).toBe(201);
+    const order = db.prepare('SELECT * FROM orders WHERE customer_id = ?').get(customerId) as any;
+    expect(order.total_price).toBe(115); // 100 * 1.15
+  });
+
+  it('should apply 5% logistics discount for Asia location', async () => {
+    const productId = randomUUID();
+    const customerId = randomUUID();
+    db.prepare('INSERT INTO products (id, name, description, price, stock, category) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(productId, 'Asia Product', 'Description', 100, 10, 'general');
+    db.prepare('INSERT INTO customers (id, location) VALUES (?, ?)')
+      .run(customerId, 'Asia');
+
+    const orderData = {
+      customerId,
+      items: [
+        { productId, quantity: 1 },
+      ],
+    };
+
+    const response = await request(app).post('/orders').send(orderData);
+    expect(response.status).toBe(201);
+    const order = db.prepare('SELECT * FROM orders WHERE customer_id = ?').get(customerId) as any;
+    expect(order.total_price).toBe(95); // 100 * 0.95
   });
 
   it('should return 400 if stock is insufficient', async () => {
     const productId = randomUUID();
-    db.prepare('INSERT INTO products (id, name, description, price, stock) VALUES (?, ?, ?, ?, ?)')
-      .run(productId, 'Test Product', 'Description', 100, 1);
+    const customerId = randomUUID();
+    db.prepare('INSERT INTO products (id, name, description, price, stock, category) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(productId, 'Test Product', 'Description', 100, 1, 'general');
+    db.prepare('INSERT INTO customers (id, location) VALUES (?, ?)')
+      .run(customerId, 'US');
 
     const orderData = {
-      customerId: randomUUID(),
+      customerId,
       items: [
         { productId, quantity: 2 },
       ],
