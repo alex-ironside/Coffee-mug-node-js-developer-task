@@ -15,6 +15,7 @@ describe('Product Integration Tests', () => {
       description: 'A test coffee mug',
       price: 15.99,
       stock: 100,
+      category: 'electronics',
     };
 
     const createResponse = await request(app).post('/products').send(product);
@@ -30,6 +31,7 @@ describe('Product Integration Tests', () => {
     const invalidProduct = {
       name: '',
       price: -1,
+      category: 'electronics',
     };
 
     const response = await request(app).post('/products').send(invalidProduct);
@@ -42,6 +44,7 @@ describe('Product Integration Tests', () => {
       description: 'Test description',
       price: 10,
       stock: 10,
+      category: 'electronics',
     };
     await request(app).post('/products').send(product);
 

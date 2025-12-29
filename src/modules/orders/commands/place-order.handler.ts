@@ -32,7 +32,12 @@ export class PlaceOrderCommandHandler implements CommandHandler<PlaceOrderComman
           throw new Error(`Insufficient stock for product ${item.productId}`);
         }
 
-        const itemPrice = this.pricingService.calculatePrice(product.price, item.quantity);
+        const itemPrice = this.pricingService.calculatePrice(
+          product.price,
+          item.quantity,
+          product.category,
+          new Date()
+        );
         totalOrderPrice += itemPrice;
 
         orderItems.push({

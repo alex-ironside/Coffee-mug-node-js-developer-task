@@ -22,6 +22,7 @@ describe('CreateProductCommandHandler', () => {
       description: 'A beautiful mug',
       price: 15,
       stock: 100,
+      category: 'home',
     };
     const command = new CreateProductCommand(payload);
 
@@ -38,6 +39,7 @@ describe('CreateProductCommandHandler', () => {
       description: 'A beautiful mug',
       price: -15,
       stock: 100,
+      category: 'home',
     };
     const command = new CreateProductCommand(payload);
 

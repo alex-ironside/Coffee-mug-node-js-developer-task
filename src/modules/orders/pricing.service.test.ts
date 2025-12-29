@@ -23,4 +23,34 @@ describe('PricingService', () => {
     expect(service.calculatePrice(unitPrice, 50)).toBe(3500);
     expect(service.calculatePrice(unitPrice, 100)).toBe(7000);
   });
+
+  it('should apply 25% discount on Black Friday (2025-11-28)', () => {
+    const blackFriday = new Date(2025, 10, 28);
+    expect(service.calculatePrice(unitPrice, 1, 'general', blackFriday)).toBe(75);
+  });
+
+  it('should apply 15% discount on Polish holiday for electronics (2025-05-03)', () => {
+    const constitutionDay = new Date(2025, 4, 3);
+    expect(service.calculatePrice(unitPrice, 1, 'electronics', constitutionDay)).toBe(85);
+  });
+
+  it('should apply 15% discount on Polish holiday for home (2025-11-11)', () => {
+    const independenceDay = new Date(2025, 10, 11);
+    expect(service.calculatePrice(unitPrice, 1, 'home', independenceDay)).toBe(85);
+  });
+
+  it('should apply no seasonal discount on non-holiday (2025-05-04)', () => {
+    const normalDay = new Date(2025, 4, 4);
+    expect(service.calculatePrice(unitPrice, 1, 'electronics', normalDay)).toBe(100);
+  });
+
+  it('should apply the highest discount (volume vs seasonal)', () => {
+    const blackFriday = new Date(2025, 10, 28);
+    // Volume discount for 50 units is 30%, Black Friday is 25% -> should be 30%
+    expect(service.calculatePrice(unitPrice, 50, 'general', blackFriday)).toBe(3500);
+    
+    // Volume discount for 5 units is 10%, Black Friday is 25% -> should be 25%
+    // 100 * 5 * 0.75 = 375
+    expect(service.calculatePrice(unitPrice, 5, 'general', blackFriday)).toBe(375);
+  });
 });

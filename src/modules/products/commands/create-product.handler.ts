@@ -12,9 +12,9 @@ export class CreateProductCommandHandler implements CommandHandler<CreateProduct
     const id = randomUUID();
 
     const stmt = this.db.prepare(
-      'INSERT INTO products (id, name, description, price, stock) VALUES (?, ?, ?, ?, ?)'
+      'INSERT INTO products (id, name, description, price, stock, category) VALUES (?, ?, ?, ?, ?, ?)'
     );
 
-    stmt.run(id, data.name, data.description, data.price, data.stock);
+    stmt.run(id, data.name, data.description, data.price, data.stock, data.category);
   }
 }
