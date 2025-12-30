@@ -22,7 +22,7 @@ describe('Order Integration Tests', () => {
 
     const orderData = {
       customerId,
-      items: [
+      products: [
         { productId, quantity: 2 },
       ],
     };
@@ -57,7 +57,7 @@ describe('Order Integration Tests', () => {
 
     const orderData = {
       customerId,
-      items: [
+      products: [
         { productId, quantity: 5 },
       ],
     };
@@ -81,7 +81,7 @@ describe('Order Integration Tests', () => {
 
     const orderData = {
       customerId,
-      items: [
+      products: [
         { productId, quantity: 1 },
       ],
     };
@@ -102,7 +102,7 @@ describe('Order Integration Tests', () => {
 
     const orderData = {
       customerId,
-      items: [
+      products: [
         { productId, quantity: 1 },
       ],
     };
@@ -123,7 +123,7 @@ describe('Order Integration Tests', () => {
 
     const orderData = {
       customerId,
-      items: [
+      products: [
         { productId, quantity: 2 },
       ],
     };

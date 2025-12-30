@@ -15,7 +15,7 @@ export interface OrderItem {
 
 export interface PlaceOrderDto {
   customerId: string;
-  items: {
+  products: {
     productId: string;
     quantity: number;
   }[];

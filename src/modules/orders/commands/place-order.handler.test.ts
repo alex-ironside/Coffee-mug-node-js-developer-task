@@ -27,7 +27,7 @@ describe('PlaceOrderCommandHandler', () => {
     const productId = '550e8400-e29b-41d4-a716-446655440001';
     const command = new PlaceOrderCommand({
       customerId: '550e8400-e29b-41d4-a716-446655440000',
-      items: [
+      products: [
         { productId, quantity: 2 },
       ],
     });
@@ -60,7 +60,7 @@ describe('PlaceOrderCommandHandler', () => {
     const productId = '550e8400-e29b-41d4-a716-446655440002';
     const command = new PlaceOrderCommand({
       customerId: '550e8400-e29b-41d4-a716-446655440000',
-      items: [
+      products: [
         { productId, quantity: 1 },
       ],
     });
@@ -79,7 +79,7 @@ describe('PlaceOrderCommandHandler', () => {
     const productId = '550e8400-e29b-41d4-a716-446655440003';
     const command = new PlaceOrderCommand({
       customerId: '550e8400-e29b-41d4-a716-446655440000',
-      items: [
+      products: [
         { productId, quantity: 20 },
       ],
     });

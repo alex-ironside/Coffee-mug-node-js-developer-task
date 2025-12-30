@@ -7,7 +7,7 @@ export const orderItemSchema = z.object({
 
 export const placeOrderSchema = z.object({
   customerId: z.string().uuid(),
-  items: z.array(orderItemSchema).min(1),
+  products: z.array(orderItemSchema).min(1),
 });
 
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;

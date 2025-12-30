@@ -27,7 +27,7 @@ export class PlaceOrderCommandHandler implements CommandHandler<PlaceOrderComman
       const orderId = randomUUID();
       const orderItems: { id: string; productId: string; quantity: number; price: number }[] = [];
 
-      for (const item of data.items) {
+      for (const item of data.products) {
         const product = this.db
           .prepare('SELECT * FROM products WHERE id = ?')
           .get(item.productId) as any;
